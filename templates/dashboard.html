@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Overview · Cureeya Insight{% endblock %}{% block page_heading %}Overview{% endblock %}
+{% block content %}
+<section class="welcome-row"><div><h2>Good day, Animesh <span>✦</span></h2><p>Here’s what’s happening across your research and finance operations.</p></div><a class="btn btn-primary" href="{{url_for('publications')}}">＋ New publication</a></section>
+<section class="metric-grid">
+  <article class="metric-card"><div class="metric-head">Confirmed sales <span class="metric-icon violet">₹</span></div><strong>{{confirmed_sales|inr}}</strong><small class="metric-foot">Agreed author fees · dummy dataset</small></article>
+  <article class="metric-card"><div class="metric-head">Total collections <span class="metric-icon green">↗</span></div><strong>{{collections|inr}}</strong><small class="metric-foot"><b class="positive">{{'%.1f'|format(collection_rate)}}%</b> of confirmed sales collected</small></article>
+  <article class="metric-card"><div class="metric-head">Outstanding <span class="metric-icon orange">◷</span></div><strong>{{outstanding|inr}}</strong><small class="metric-foot">Remaining receivables</small></article>
+  <article class="metric-card"><div class="metric-head">Manuscripts <span class="metric-icon blue">▤</span></div><strong>{{pubs|length}}</strong><small class="metric-foot">{{accepted}} accepted · {{under_review}} under review</small></article>
+</section>
+<section class="content-grid charts-grid">
+  <article class="panel"><div class="panel-heading"><div><h3>Sales & collections</h3><p>Monthly confirmed fees compared with received payments</p></div><span class="legend"><i class="dot purple"></i> Sales <i class="dot teal"></i> Collections</span></div><div class="chart-wrap"><canvas id="monthlyChart"></canvas></div></article>
+  <article class="panel"><div class="panel-heading"><div><h3>Publication pipeline</h3><p>Current manuscript distribution</p></div></div><div class="donut-wrap"><canvas id="statusChart"></canvas></div><div class="status-legend">{% for status,count in status_counts.items() %}<div><span><i class="status-dot s{{loop.index}}"></i>{{status}}</span><b>{{count}}</b></div>{% endfor %}</div></article>
+</section>
+<section class="content-grid lower-grid">
+  <article class="panel"><div class="panel-heading"><div><h3>Publication performance</h3><p>Rates use explicitly stated denominators</p></div><a class="text-link" href="{{url_for('publications')}}">View all →</a></div><div class="rate-grid"><div><span>Acceptance rate</span><strong>{{'%.1f'|format(acceptance_rate)}}%</strong><small>Accepted ÷ decided</small></div><div><span>Rejection rate</span><strong>{{'%.1f'|format(rejection_rate)}}%</strong><small>Rejected ÷ decided</small></div><div><span>Review rate</span><strong>{{'%.1f'|format(review_rate)}}%</strong><small>Under review ÷ all papers</small></div></div><p class="formula-note">Acceptance / rejection denominator = accepted + rejected. Review denominator = all manuscripts.</p></article>
+  <article class="panel"><div class="panel-heading"><div><h3>Recent activity</h3><p>Latest changes in your workspace</p></div></div><div class="activity-list">{% for a in recent_activity %}<div class="activity-item"><span class="activity-icon">↻</span><div><b>{{a.action}}</b><p>{{a.detail or a.entity_type}}</p><small>{{a.created_at.strftime('%d %b, %H:%M')}}</small></div></div>{% else %}<div class="empty-state">No activity yet.</div>{% endfor %}</div></article>
+</section>
+<section class="panel table-panel"><div class="panel-heading"><div><h3>Recently updated manuscripts</h3><p>Latest publication status changes</p></div><a class="text-link" href="{{url_for('publications')}}">Manage publications →</a></div><div class="table-scroll"><table><thead><tr><th>Paper title</th><th>Author</th><th>Journal</th><th>Status</th><th>Last updated</th></tr></thead><tbody>{% for p in recent_publications %}<tr><td class="primary-cell">{{p.title}}</td><td>{{p.author.name}}</td><td>{{p.journal}}</td><td><span class="status-pill {{p.status|lower|replace(' ','-')}}">{{p.status}}</span></td><td>{{p.updated_at.strftime('%d %b %Y')}}</td></tr>{% else %}<tr><td colspan="5">No publications yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
+{% block scripts %}<script>
+const monthLabels={{months|tojson}}, salesData={{monthly_sales|tojson}}, collectionData={{monthly_collections|tojson}};
+const statusLabels={{status_counts.keys()|list|tojson}}, statusData={{status_counts.values()|list|tojson}};
+document.addEventListener('DOMContentLoaded',()=>{
+ const ctx=document.getElementById('monthlyChart'); if(ctx) new Chart(ctx,{type:'bar',data:{labels:monthLabels,datasets:[{label:'Confirmed sales',data:salesData,backgroundColor:'#50d5bf',borderRadius:5},{label:'Collections',data:collectionData,backgroundColor:'#69b9e8',borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#102229',titleColor:'#e7f4f3',bodyColor:'#b9ccce',borderColor:'#34545a',borderWidth:1}},scales:{x:{grid:{display:false},ticks:{color:'#91a9b0'}},y:{beginAtZero:true,ticks:{color:'#91a9b0',callback:v=>'₹'+(v/1000)+'k'},grid:{color:'#294047'}}}}});
+ const d=document.getElementById('statusChart'); if(d) new Chart(d,{type:'doughnut',data:{labels:statusLabels,datasets:[{data:statusData,backgroundColor:['#50d5bf','#efb761','#69b9e8','#3bb99d','#86ce9e','#e78391'],borderWidth:3,borderColor:'#14272e'}]},options:{cutout:'70%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#102229',titleColor:'#e7f4f3',bodyColor:'#b9ccce',borderColor:'#34545a',borderWidth:1}}}});
+});
+</script>{% endblock %}

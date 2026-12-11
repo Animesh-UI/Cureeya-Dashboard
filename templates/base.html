@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Cureeya Insight{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">C</span><span>Cureeya<span class="brand-muted">Insight</span></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="{{ 'active' if request.endpoint=='dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span>▦</span> Overview</a>
+      <a class="{{ 'active' if request.endpoint=='publications' else '' }}" href="{{ url_for('publications') }}"><span>▤</span> Publications</a>
+      <a class="{{ 'active' if request.endpoint=='finance' else '' }}" href="{{ url_for('finance') }}"><span>◈</span> Financial tracking</a>
+      <a class="{{ 'active' if request.endpoint=='authors' else '' }}" href="{{ url_for('authors') }}"><span>♙</span> Authors</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="demo-chip"><span class="pulse"></span> Demo environment</div><small>Research operations<br>workspace · v1.0</small></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">RESEARCH OPERATIONS <span class="crumb-separator">/</span> WORKSPACE</span><h1>{% block page_heading %}Overview{% endblock %}</h1></div><div class="top-actions"><button class="search-trigger" id="openCommandSearch" type="button" aria-haspopup="dialog" aria-controls="commandDialog"><span class="search-trigger-icon" aria-hidden="true">⌕</span><span class="search-trigger-label">Search workspace</span><kbd>Ctrl K</kbd></button><span class="demo-label">DEMO DATA</span><div class="avatar" aria-label="Animesh Srivastava">AS</div></div></header>
+    {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash {{category}}">{{message}}</div>{% endfor %}</div>{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+    <footer>© {{current_year}} Cureeya Insight <span>Prototype · All records are dummy data</span></footer>
+  </main>
+</div>
+<script src="{{ url_for('static',filename='js/dashboard.js') }}"></script>
+<dialog class="command-dialog" id="commandDialog" aria-label="Search workspace" data-search-url="{{ url_for('workspace_search') }}">
+  <form class="command-search" role="search" onsubmit="return false">
+    <span class="command-search-icon" aria-hidden="true">⌕</span>
+    <input id="commandSearchInput" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Search manuscripts, authors, journals…" autocomplete="off" aria-label="Search manuscripts, authors, and journals" aria-controls="commandSearchResults">
+    <kbd>ESC</kbd>
+  </form>
+  <div class="command-results" id="commandSearchResults" role="listbox" aria-label="Workspace search results" aria-live="polite">
+    <section class="command-group" data-static-results>
+      <h2>QUICK ACCESS</h2>
+      <a class="command-item" role="option" href="{{ url_for('dashboard') }}"><span class="command-key">01</span><span class="command-copy"><strong>Overview</strong><small>Workspace summary and activity</small></span><span class="command-enter">↵</span></a>
+      <a class="command-item" role="option" href="{{ url_for('publications') }}"><span class="command-key">02</span><span class="command-copy"><strong>Manuscripts</strong><small>Publication pipeline and status</small></span><span class="command-enter">↵</span></a>
+      <a class="command-item" role="option" href="{{ url_for('authors') }}"><span class="command-key">03</span><span class="command-copy"><strong>Authors</strong><small>Profiles and institutions</small></span><span class="command-enter">↵</span></a>
+      <a class="command-item" role="option" href="{{ url_for('finance') }}"><span class="command-key">04</span><span class="command-copy"><strong>Financial tracking</strong><small>Collections and balances</small></span><span class="command-enter">↵</span></a>
+    </section>
+    <section class="command-group" data-dynamic-results hidden>
+      <h2>SEARCH RESULTS</h2>
+      <div id="commandSearchItems"></div>
+    </section>
+  </div>
+  <footer class="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open <i></i> ESC to close</span></footer>
+</dialog>
+<script src="{{ url_for('static',filename='js/workspace-search.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>
