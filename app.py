@@ -286,6 +286,9 @@ def initialize_database():
         from seed import seed
         seed()
 
+# Render runs this app through Gunicorn (app:app), so the __main__ block is
+# not executed. Initialize tables and demo seed during module import.
+initialize_database()
+
 if __name__ == "__main__":
-    initialize_database()
     app.run(debug=os.environ.get("FLASK_DEBUG", "0") == "1")
